@@ -1,0 +1,37 @@
+{
+  "name": "playwright-feather-report",
+  "version": "0.1.0",
+  "description": "Lightweight single-file HTML reporter for Playwright. No Java, no runtime dependencies, size budget for messengers.",
+  "main": "src/index.js",
+  "types": "src/index.d.ts",
+  "bin": {
+    "feather-report": "bin/feather-report.js"
+  },
+  "files": [
+    "src",
+    "bin",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "example": "playwright test --config example/playwright.config.js"
+  },
+  "keywords": [
+    "playwright",
+    "reporter",
+    "html-report",
+    "allure",
+    "test-report",
+    "single-file"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.59.1"
+  },
+  "peerDependencies": {
+    "@playwright/test": ">=1.40.0"
+  }
+}

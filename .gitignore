@@ -1,0 +1,8 @@
+node_modules/
+
+# demo run output
+example/test-results/
+example/report*/
+example/raw/
+example/report-history.json
+example/tests/*-snapshots/
