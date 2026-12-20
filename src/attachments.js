@@ -12,8 +12,7 @@ function kindOf(att) {
     const name = att.name.toLowerCase();
     if (type.startsWith('image/')) return 'image';
     if (type.startsWith('video/')) return 'video';
-    if (name === 'trace' || type === 'application/vnd.allure.playwright-trace' ||
-        (type === 'application/zip' && name.includes('trace'))) return 'trace';
+    if (name === 'trace' || (type === 'application/zip' && name.includes('trace'))) return 'trace';
     if (type.startsWith('text/') || type === 'application/json' || type.endsWith('+json') ||
         type === 'application/xml' || type.endsWith('+xml') || type === 'application/javascript') return 'text';
     return 'other';

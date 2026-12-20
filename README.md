@@ -33,6 +33,22 @@ dropping the least important attachments first instead of breaking.
   filters; shareable URLs (`#/tests?status=failed&test=12`); keyboard navigation;
   timeline of workers; light/dark theme; English and Russian UI.
 
+![Overview](docs/screenshots/overview.png)
+
+**👉 Example report:** [`docs/demo/index.html`](docs/demo/index.html) — download it and open
+in a browser (0.5 MB: 22 tests, three runs of history, screenshots, a visual diff, a video).
+
+## Screenshots
+
+| | |
+|---|---|
+| ![Test details](docs/screenshots/test-details.png) | ![Visual comparison](docs/screenshots/visual-diff.png) |
+| **Test details** — attempts, error with code snippet, steps, attachments | **Visual comparison** — diff, actual, expected and a slider |
+| ![Errors in dark theme](docs/screenshots/dark-errors.png) | ![History](docs/screenshots/history.png) |
+| **Grouped by error** — dark theme, history badges | **History** — trend, unstable tests, runs |
+
+![Timeline](docs/screenshots/timeline.png)
+
 ## Install
 
 ```bash
@@ -159,21 +175,10 @@ built-in blob flow:
 npx playwright merge-reports --reporter=playwright-feather-report ./blob-report
 ```
 
-## Compared to Allure
-
-| | Allure | feather-report |
-|---|---|---|
-| Runtime | Java + allure-commandline | Node only (already there with Playwright) |
-| Steps to a report | reporter → results dir → `allure generate` | reporter writes the HTML |
-| Single file | `--single-file`, attachments as is | gzip data + WebP screenshots + size budget |
-| Typical size | MBs even without screenshots | hundreds of KB to a few MB with screenshots of failures |
-| Error grouping | categories you configure by regex | automatic clusters by error signature |
-| History | copy the `history` folder between runs | one JSON file |
-| Playwright traces | plain download | download + viewer link |
-
 ## Demo
 
-The `example/` folder has a small project with passing, failing, flaky, skipped and
+A ready report is in [`docs/demo/index.html`](docs/demo/index.html). To build one yourself,
+the `example/` folder has a small project with passing, failing, flaky, skipped and
 visual tests:
 
 ```bash

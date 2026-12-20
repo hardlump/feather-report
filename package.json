@@ -1,7 +1,7 @@
 {
   "name": "playwright-feather-report",
   "version": "0.1.0",
-  "description": "Lightweight single-file HTML reporter for Playwright. No Java, no runtime dependencies, size budget for messengers.",
+  "description": "Lightweight single-file HTML reporter for Playwright: no Java, no runtime dependencies, size budget for chats, error clusters and run history.",
   "main": "src/index.js",
   "types": "src/index.d.ts",
   "bin": {
@@ -17,10 +17,12 @@
     "example": "playwright test --config example/playwright.config.js"
   },
   "keywords": [
+    "playwright-reporter",
+    "e2e",
+    "test-automation",
     "playwright",
     "reporter",
     "html-report",
-    "allure",
     "test-report",
     "single-file"
   ],
