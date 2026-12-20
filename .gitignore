@@ -6,3 +6,7 @@ example/report*/
 example/raw/
 example/report-history.json
 example/tests/*-snapshots/
+
+# IDE
+.idea/
+.vscode/
