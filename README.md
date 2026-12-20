@@ -35,8 +35,9 @@ dropping the least important attachments first instead of breaking.
 
 ![Overview](docs/screenshots/overview.png)
 
-**👉 Example report:** [`docs/demo/index.html`](docs/demo/index.html) — download it and open
-in a browser (0.5 MB: 22 tests, three runs of history, screenshots, a visual diff, a video).
+**👉 [Live example report](https://hardlump.github.io/feather-report/demo/)** — 0.5 MB, one file:
+22 tests, three runs of history, screenshots, a visual diff, a video
+(source: [`docs/demo/index.html`](docs/demo/index.html)).
 
 ## Screenshots
 
@@ -177,7 +178,7 @@ npx playwright merge-reports --reporter=playwright-feather-report ./blob-report
 
 ## Demo
 
-A ready report is in [`docs/demo/index.html`](docs/demo/index.html). To build one yourself,
+A ready report is [online](https://hardlump.github.io/feather-report/demo/). To build one yourself,
 the `example/` folder has a small project with passing, failing, flaky, skipped and
 visual tests:
 
