@@ -33,7 +33,7 @@ const I18N = {
     noErrors: 'No failures — nothing to cluster', noHistory: 'History appears after the second run with the history option enabled.',
     zoom: 'Zoom', lane: 'Lane', runs: 'runs', run: 'Run', current: 'current', theme: 'Theme', language: 'Language', truncated: 'truncated',
     keyboard: 'Keys: / search, j/k next/previous test, Esc close', annotations: 'Annotations', noneGroup: '(none)', untagged: '(no tags)',
-    flakyTests: 'Flaky tests', passRateTitle: 'Pass rate', runsTitle: 'Runs', copy: 'Copy', copyPath: 'Copy path', copyTitle: 'Copy test name',
+    flakyTests: 'Flaky tests', passRateTitle: 'Pass rate', runsTitle: 'Runs', showAll: 'Show all {n}', showLess: 'Show fewer', copy: 'Copy', copyPath: 'Copy path', copyTitle: 'Copy test name',
     one_passed: 'Passed', one_failed: 'Failed', one_flaky: 'Flaky', one_skipped: 'Skipped', one_interrupted: 'Interrupted', one_timedOut: 'Timed out'
   },
   ru: {
@@ -65,7 +65,7 @@ const I18N = {
     noErrors: 'Падений нет — группировать нечего', noHistory: 'История появится со второго прогона, если включена опция history.',
     zoom: 'Масштаб', lane: 'Поток', runs: 'прогонов', run: 'Прогон', current: 'текущий', theme: 'Тема', language: 'Язык', truncated: 'обрезано',
     keyboard: 'Клавиши: / поиск, j/k следующий/предыдущий тест, Esc закрыть', annotations: 'Аннотации', noneGroup: '(нет)', untagged: '(без тегов)',
-    flakyTests: 'Нестабильные тесты', passRateTitle: 'Доля успешных', runsTitle: 'Прогоны', copy: 'Копировать', copyPath: 'Скопировать путь', copyTitle: 'Скопировать название теста',
+    flakyTests: 'Нестабильные тесты', passRateTitle: 'Доля успешных', runsTitle: 'Прогоны', showAll: 'Показать все {n}', showLess: 'Свернуть', copy: 'Копировать', copyPath: 'Скопировать путь', copyTitle: 'Скопировать название теста',
     one_passed: 'Прошёл', one_failed: 'Упал', one_flaky: 'Нестабилен', one_skipped: 'Пропущен', one_interrupted: 'Прерван', one_timedOut: 'Таймаут'
   }
 };
@@ -751,7 +751,9 @@ function trendSvg(trend, W, height) {
     const loc = LANG === 'ru' ? 'ru-RU' : 'en-GB';
     const label = sameDay ? new Date(r.time).toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' })
       : new Date(r.time).toLocaleDateString(loc, { day: '2-digit', month: '2-digit' });
-    if (n <= 16 || i % Math.ceil(n / 16) === 0 || r.current) {
+    // as many labels as fit; the current run is always labeled and nothing crowds it
+    const every = Math.max(1, Math.ceil(n / Math.max(2, Math.floor((W - padL) / 58))));
+    if (r.current || (i % every === 0 && (n - 1 - i) * step >= 52)) {
       bars += `<text x="${(x + bw / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle"${r.current ? ' style="font-weight:700;fill:var(--text)"' : ''}>${esc(label)}</text>`;
     }
   });
@@ -1260,7 +1262,7 @@ function section(title, count, extra) {
   return h('div', { class: 'section' }, h('h4', null, title, count ? h('span', { class: 'n' }, count) : null, extra ? h('span', { class: 'spacer' }) : null, extra || null));
 }
 function histStrip(hist, big) {
-  return h('span', { class: `hist${big ? ' big' : ''}` }, hist.map((c, i) =>
+  return h('span', { class: `hist${big ? ' big' : ''}${hist.length > 40 ? ' dense' : ''}` }, hist.map((c, i) =>
     h('i', { class: `${c}${i === hist.length - 1 ? ' cur' : ''}`, title: `${i === hist.length - 1 ? t('current') : `#${i + 1}`}: ${statusLabel({ p: 'passed', f: 'failed', k: 'flaky', s: 'skipped', i: 'interrupted' }[c] || 'skipped')}` })));
 }
 function errorCard(err) {
@@ -1543,9 +1545,9 @@ function renderHistory(main) {
     h('tbody', null, unstable.map(x => h('tr', { class: 'click', onclick: () => openTest(x.id) },
       h('td', { style: { width: '28px' } }, statusIcon(x.status)),
       h('td', null, h('div', null, x.name), h('div', { class: 'muted', style: { fontSize: '12px' } }, x.file)),
-      h('td', null, histStrip(x.hist)),
+      h('td', { style: { width: '45%' } }, histStrip(x.hist)),
       h('td', { class: 'num' }, `${Math.round(x.h.instability * 100)}%`)))));
-  grid.append(h('div', { class: 'card span-8' }, h('h3', null, t('unstable')), unstable.length ? tbl : h('div', { class: 'muted' }, '—')));
+  grid.append(h('div', { class: 'card span-8' }, h('h3', null, t('unstable')), unstable.length ? h('div', { class: 'tbl-wrap' }, tbl) : h('div', { class: 'muted' }, '—')));
 
   const nf = D.tests.filter(x => x.h && x.h.newFailure);
   const fx = D.tests.filter(x => x.h && x.h.fixed);
@@ -1554,15 +1556,30 @@ function renderHistory(main) {
     h('div', { class: 'card' }, h('h3', null, `${t('fixedTests')} · ${fx.length}`), fx.length ? h('div', { class: 'mini-list' }, fx.map(x => testRowMini(x))) : h('div', { class: 'muted' }, '—'))));
 
   const runs = D.trend.slice().reverse();
-  grid.append(h('div', { class: 'card span-12' }, h('h3', null, t('runsTitle')),
+  const RUNS_SHOWN = 20;
+  const runsCard = h('div', { class: 'card span-12' });
+  const drawRuns = all => {
+    runsCard.innerHTML = '';
+    const list = all ? runs : runs.slice(0, RUNS_SHOWN);
+    runsCard.append(h('h3', null, `${t('runsTitle')} · ${runs.length}`), h('div', { class: 'tbl-wrap' }, runsTable(list)));
+    if (runs.length > RUNS_SHOWN) {
+      runsCard.append(h('div', { class: 'show-more' }, h('button', { class: 'btn ghost', type: 'button', onclick: () => drawRuns(!all) },
+        all ? t('showLess') : t('showAll', { n: runs.length }))));
+    }
+  };
+  drawRuns(false);
+  grid.append(runsCard);
+}
+function runsTable(runs) {
+  return (
     h('table', { class: 'tbl' },
-      h('thead', null, h('tr', null, h('th', null, t('run')), h('th', null, ''), h('th', { class: 'num' }, t('total')), h('th', { class: 'num' }, t('passed')), h('th', { class: 'num' }, t('failed')), h('th', { class: 'num' }, t('flaky')), h('th', { class: 'num' }, t('duration')))),
+      h('thead', null, h('tr', null, h('th', null, t('run')), h('th', { class: 'bar-col' }, ''), h('th', { class: 'num' }, t('total')), h('th', { class: 'num' }, t('passed')), h('th', { class: 'num' }, t('failed')), h('th', { class: 'num' }, t('flaky')), h('th', { class: 'num' }, t('duration')))),
       h('tbody', null, runs.map(r => h('tr', null,
         h('td', { class: 'nowrap' }, fmtDate(r.time), r.current ? h('span', { class: 'badge accent', style: { marginLeft: '8px' } }, t('current')) : null),
-        h('td', { style: { width: '40%' } }, statusBar(r.stats, r.stats.total)),
+        h('td', { class: 'bar-col', style: { width: '40%' } }, statusBar(r.stats, r.stats.total)),
         h('td', { class: 'num' }, r.stats.total), h('td', { class: 'num' }, r.stats.passed),
         h('td', { class: 'num', style: { color: r.stats.failed ? 'var(--failed)' : '' } }, r.stats.failed),
-        h('td', { class: 'num' }, r.stats.flaky || 0), h('td', { class: 'num' }, fmtDur(r.duration))))))));
+        h('td', { class: 'num' }, r.stats.flaky || 0), h('td', { class: 'num' }, fmtDur(r.duration)))))));
 }
 
 // ======================================================================= keyboard
